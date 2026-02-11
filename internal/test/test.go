@@ -51,7 +51,17 @@ func (t *Test) Run() {
 
 		elapsedMs := time.Now().Sub(watch)
 
-		fmt.Printf("(~%d.%d sec.) - ", elapsedMs.Milliseconds()/1000, elapsedMs.Milliseconds()%1000)
+		if elapsedMs.Minutes() >= 1 {
+			fmt.Printf("(%.2f M) - ", elapsedMs.Minutes())
+		} else if elapsedMs.Seconds() >= 1 {
+			fmt.Printf("(%.2f S) - ", elapsedMs.Seconds())
+		} else if elapsedMs.Milliseconds() >= 1 {
+			fmt.Printf("(%d Ms) - ", elapsedMs.Milliseconds())
+		} else if elapsedMs.Microseconds() >= 1 {
+			fmt.Printf("(%d µs) - ", elapsedMs.Microseconds())
+		} else {
+			fmt.Printf("(%d Ns) - ", elapsedMs.Nanoseconds())
+		}
 
 		if x == output[0] {
 			fmt.Printf("Тест %s OK: %s\n", strconv.Itoa(iter), x)
@@ -60,6 +70,10 @@ func (t *Test) Run() {
 		}
 		iter++
 	}
+}
+
+func toSec(mills int64) float64 {
+	return float64(mills) / float64(1000)
 }
 
 func (t *Test) openFileTest(path string) {
