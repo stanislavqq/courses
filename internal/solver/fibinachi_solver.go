@@ -1,8 +1,10 @@
 package solver
 
 import (
-	"math/big"
+	"fmt"
 	"strconv"
+
+	"github.com/holiman/uint256"
 )
 
 type FibonachiSolver struct {
@@ -10,22 +12,26 @@ type FibonachiSolver struct {
 }
 
 func NewFibonachiSolver(alg string) *FibonachiSolver {
+	switch alg {
+	case "iter":
+		fmt.Println("\nRun Iterative:")
+	case "recur":
+		fmt.Println("\nRun Recursive:")
+	}
+
 	return &FibonachiSolver{alg}
 }
 
 func (f *FibonachiSolver) Run(list []string) string {
 	n, _ := strconv.Atoi(list[0])
-	if n > 100 {
-		return "0"
-	}
 
-	var res *big.Int
+	var res *uint256.Int
 
 	switch f.alg {
 	case "iter":
 		res = f.IterFibo(n)
 	case "recur":
-		res = f.RecurFibo(n)
+		return f.RecurFibo(n).String()
 	}
 
 	return res.String()
@@ -36,18 +42,19 @@ func (f *FibonachiSolver) GetTestDir() string {
 }
 
 // итеративный O(N) алгоритм поиска чисел Фибоначчи.
-func (f *FibonachiSolver) IterFibo(n int) *big.Int {
+func (f *FibonachiSolver) IterFibo(n int) *uint256.Int {
 	if n == 0 {
-		return big.NewInt(0)
+		return &uint256.Int{0}
 	}
 	if n == 1 || n == 2 {
-		return big.NewInt(1)
+		return &uint256.Int{1}
 	}
 
-	var f1, f2 *big.Int = big.NewInt(1), big.NewInt(1)
+	f1, f2 := &uint256.Int{1}, &uint256.Int{1}
 
 	for i := 2; i < n; i++ {
-		f3 := big.NewInt(0).Add(f1, f2)
+		bigint := &uint256.Int{0}
+		f3 := bigint.Add(f1, f2)
 		f1 = f2
 		f2 = f3
 	}
@@ -55,15 +62,18 @@ func (f *FibonachiSolver) IterFibo(n int) *big.Int {
 }
 
 // рекурсивный O(2^N) алгоритм поиска чисел Фибоначчи.
-func (f *FibonachiSolver) RecurFibo(n int) *big.Int {
+func (f *FibonachiSolver) RecurFibo(n int) *uint256.Int {
 	if n == 0 {
-		return big.NewInt(0)
+		return &uint256.Int{0}
 	}
 	if n == 1 || n == 2 {
-		return big.NewInt(1)
+		return &uint256.Int{1}
 	}
 
-	return big.NewInt(0).Add(f.IterFibo(n-1), f.IterFibo(n-2))
+	b := uint256.Int{0}
+	return b.Add(f.RecurFibo(n-1), f.RecurFibo(n-2))
+
+	//return big.NewInt(0).Add(f.RecurFibo(n-1), f.RecurFibo(n-2))
 }
 
 //9223372036854775807
